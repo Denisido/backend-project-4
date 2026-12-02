@@ -1,0 +1,37 @@
+{
+  "name": "@hexlet/code",
+  "version": "1.0.0",
+  "description": "CLI utility for downloading web pages",
+  "main": "index.js",
+  "scripts": {
+    "test": "vitest run",
+    "lint": "oxlint --ignore-pattern node_modules .",
+    "format": "oxfmt bin src __tests__",
+    "format:check": "oxfmt --check bin src __tests__"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Denisido/backend-project-4.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "module",
+  "bugs": {
+    "url": "https://github.com/Denisido/backend-project-4/issues"
+  },
+  "homepage": "https://github.com/Denisido/backend-project-4#readme",
+  "devDependencies": {
+    "nock": "^15.0.7",
+    "oxfmt": "^0.81.0",
+    "oxlint": "^1.96.0",
+    "vitest": "^5.1.2"
+  },
+  "dependencies": {
+    "axios": "^1.21.1",
+    "commander": "^15.1.0"
+  },
+  "bin": {
+    "page-loader": "./bin/page-loader.js"
+  }
+}
