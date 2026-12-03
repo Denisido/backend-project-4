@@ -22,7 +22,15 @@ cd backend-project-4
 
 ## Использование
 
-<!-- Добавьте примеры запуска и запись asciinema — именно это смотрит работодатель -->
+Скачивание веб-страницы:
+
+```bash
+page-loader --output /tmp/page-loader-demo https://ru.hexlet.io/courses
+```
+
+### Демонстрация
+
+[Посмотреть работу PageLoader на Asciinema](https://asciinema.org/a/Ccs1S46u8Xu6Fh9W)
 
 ---
 
