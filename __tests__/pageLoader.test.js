@@ -55,10 +55,7 @@ test("downloads images and updates HTML", async () => {
   );
 
   // Небольшое тестовое PNG-изображение
-  const image = Buffer.from(
-    "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVQIHWP4z8DwHwAFgAI/ScL/nwAAAABJRU5ErkJggg==",
-    "base64",
-  );
+  const image = await fs.readFile(new URL("../__fixtures__/test.png", import.meta.url));
 
   const scope = nock("https://ru.hexlet.io")
     .get("/courses")
