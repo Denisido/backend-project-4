@@ -2,7 +2,7 @@
   "name": "@hexlet/code",
   "version": "1.0.0",
   "description": "CLI utility for downloading web pages",
-  "main": "index.js",
+  "main": "src/index.js",
   "scripts": {
     "test": "vitest run",
     "lint": "oxlint --ignore-pattern node_modules .",
