@@ -30,7 +30,9 @@ page-loader --output /tmp/page-loader-demo https://ru.hexlet.io/courses
 
 ### Демонстрация
 
-[Посмотреть работу PageLoader на Asciinema](https://asciinema.org/a/Ccs1S46u8Xu6Fh9W)
+[Скачивание страницы](https://asciinema.org/a/Ccs1S46u8Xu6Fh9W)
+
+[Скачивание изображений](https://asciinema.org/a/PitMVrTQXG2AACe0)
 
 ---
 
