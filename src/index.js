@@ -36,7 +36,7 @@ const pageLoader = (url, outputDir = process.cwd()) => {
       }
 
       return fs
-        .mkdir(assetsDirPath, { recursive: true })
+        .mkdir(assetsDirPath)
         .then(() => {
           const downloads = resources
             .map((resource) => {
