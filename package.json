@@ -32,7 +32,8 @@
     "axios-debug-log": "^1.0.0",
     "cheerio": "^1.2.0",
     "commander": "^15.1.0",
-    "debug": "^4.4.3"
+    "debug": "^4.4.3",
+    "listr": "^0.14.3"
   },
   "bin": {
     "page-loader": "./bin/page-loader.js"
