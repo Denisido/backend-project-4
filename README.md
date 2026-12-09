@@ -36,6 +36,8 @@ page-loader --output /tmp/page-loader-demo https://ru.hexlet.io/courses
 
 [Скачивание остальных ресурсов](https://asciinema.org/a/C1qQHnDRDtodFAsh)
 
+[Отладка и логирование](https://asciinema.org/a/grvEB6Kel0432qfJ)
+
 ---
 
 <details>
