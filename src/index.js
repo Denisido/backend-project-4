@@ -1,9 +1,17 @@
+import axiosDebugLog from "axios-debug-log";
 import axios from "axios";
 import fs from "node:fs/promises";
 import path from "node:path";
 import * as cheerio from "cheerio";
+import debug from "debug";
+
+const log = debug("page-loader");
+
+axiosDebugLog.addLogger(axios, debug("axios"));
 
 const pageLoader = (url, outputDir = process.cwd()) => {
+  log("Starting download: %s", url);
+
   const { host, hostname, pathname } = new URL(url);
 
   const filename = `${host}${pathname}`.replace(/[^a-zA-Z0-9]/g, "-").concat(".html");
@@ -15,8 +23,12 @@ const pageLoader = (url, outputDir = process.cwd()) => {
   return axios
     .get(url)
     .then((response) => {
+      log("Page loaded successfully: %s", url);
+
       const $ = cheerio.load(response.data);
       const resources = $("img[src], link[href], script[src]").toArray();
+
+      log("Found %d resources", resources.length);
 
       if (resources.length === 0) {
         return fs.writeFile(filepath, response.data);
@@ -33,6 +45,8 @@ const pageLoader = (url, outputDir = process.cwd()) => {
               return Promise.resolve();
             }
 
+            log("Downloading resource: %s", resourceUrl.href);
+
             const extension = path.extname(resourceUrl.pathname) || ".html";
 
             const resourceName =
@@ -46,14 +60,25 @@ const pageLoader = (url, outputDir = process.cwd()) => {
 
             return axios
               .get(resourceUrl.href, { responseType: "arraybuffer" })
-              .then((resourceResponse) => fs.writeFile(resourcePath, resourceResponse.data));
+              .then((resourceResponse) =>
+                fs
+                  .writeFile(resourcePath, resourceResponse.data)
+                  .then(() => log("Resource saved: %s", resourcePath)),
+              );
           });
 
           return Promise.all(downloads);
         })
         .then(() => fs.writeFile(filepath, $.html()));
     })
-    .then(() => filepath);
+    .then(() => {
+      log("Page saved successfully: %s", filepath);
+      return filepath;
+    })
+    .catch((error) => {
+      log("Page loading failed: %s", error.message);
+      throw error;
+    });
 };
 
 export default pageLoader;
