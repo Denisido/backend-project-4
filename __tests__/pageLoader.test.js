@@ -132,3 +132,80 @@ test("downloads multiple images", async () => {
 
   expect(scope.isDone()).toBe(true);
 });
+
+test("downloads local CSS and JS resources", async () => {
+  const url = "https://ru.hexlet.io/courses";
+
+  const html = `
+    <!DOCTYPE html>
+    <html lang="ru">
+      <head>
+        <link rel="stylesheet" href="https://cdn2.hexlet.io/assets/menu.css">
+        <link rel="stylesheet" href="/assets/application.css">
+        <link href="/courses" rel="canonical">
+      </head>
+      <body>
+        <script src="https://js.stripe.com/v3/"></script>
+        <script src="https://ru.hexlet.io/packs/js/runtime.js"></script>
+      </body>
+    </html>
+  `;
+
+  const css = "body { color: red; }";
+  const js = "console.log('Hello Hexlet');";
+  const coursesHtml = "<html>Courses</html>";
+
+  const scope = nock("https://ru.hexlet.io")
+    .get("/courses")
+    .reply(200, html)
+    .get("/assets/application.css")
+    .reply(200, css)
+    .get("/packs/js/runtime.js")
+    .reply(200, js)
+    .get("/courses")
+    .reply(200, coursesHtml);
+
+  const filepath = await pageLoader(url, outputDir);
+
+  const assetsDir = path.join(outputDir, "ru-hexlet-io-courses_files");
+
+  // Проверяем содержимое скачанных файлов
+  expect(
+    await fs.readFile(path.join(assetsDir, "ru-hexlet-io-assets-application.css"), "utf-8"),
+  ).toBe(css);
+
+  expect(await fs.readFile(path.join(assetsDir, "ru-hexlet-io-packs-js-runtime.js"), "utf-8")).toBe(
+    js,
+  );
+
+  expect(await fs.readFile(path.join(assetsDir, "ru-hexlet-io-courses.html"), "utf-8")).toBe(
+    coursesHtml,
+  );
+
+  // Проверяем ссылки в сохранённом HTML
+  const savedHtml = await fs.readFile(filepath, "utf-8");
+  const $ = cheerio.load(savedHtml);
+
+  expect($('link[href="/assets/application.css"]').length).toBe(0);
+
+  expect($('link[rel="stylesheet"]').eq(1).attr("href")).toBe(
+    "ru-hexlet-io-courses_files/ru-hexlet-io-assets-application.css",
+  );
+
+  expect($('link[rel="canonical"]').attr("href")).toBe(
+    "ru-hexlet-io-courses_files/ru-hexlet-io-courses.html",
+  );
+
+  expect($("script").eq(1).attr("src")).toBe(
+    "ru-hexlet-io-courses_files/ru-hexlet-io-packs-js-runtime.js",
+  );
+
+  // Внешние ресурсы не должны изменяться
+  expect($('link[rel="stylesheet"]').eq(0).attr("href")).toBe(
+    "https://cdn2.hexlet.io/assets/menu.css",
+  );
+
+  expect($("script").eq(0).attr("src")).toBe("https://js.stripe.com/v3/");
+
+  expect(scope.isDone()).toBe(true);
+});
