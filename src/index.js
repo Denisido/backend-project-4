@@ -21,7 +21,7 @@ const pageLoader = (url, outputDir = process.cwd()) => {
   const assetsDirPath = path.resolve(outputDir, assetsDirName);
 
   return axios
-    .get(url)
+    .get(url, { validateStatus: (status) => status === 200 })
     .then((response) => {
       log("Page loaded successfully: %s", url);
 
@@ -59,7 +59,10 @@ const pageLoader = (url, outputDir = process.cwd()) => {
             $(resource).attr(attribute, `${assetsDirName}/${resourceName}`);
 
             return axios
-              .get(resourceUrl.href, { responseType: "arraybuffer" })
+              .get(resourceUrl.href, {
+                responseType: "arraybuffer",
+                validateStatus: (status) => status === 200,
+              })
               .then((resourceResponse) =>
                 fs
                   .writeFile(resourcePath, resourceResponse.data)
@@ -76,8 +79,17 @@ const pageLoader = (url, outputDir = process.cwd()) => {
       return filepath;
     })
     .catch((error) => {
-      log("Page loading failed: %s", error.message);
-      throw error;
+      const isFileError = ["EACCES", "EPERM", "ENOENT", "ENOTDIR", "EISDIR"].includes(error.code);
+
+      const resourceUrl = error.config?.url ?? error.path ?? url;
+
+      const message = isFileError
+        ? `Failed to save ${resourceUrl}: ${error.message}`
+        : `Failed to load ${resourceUrl}: ${error.message}`;
+
+      log("Page loading failed: %s", message);
+
+      throw new Error(message, { cause: error });
     });
 };
 

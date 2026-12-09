@@ -12,7 +12,8 @@ program
   .argument("<url>", "URL of the page")
   .option("-o, --output <dir>", "output directory", process.cwd())
   .action((url, options) => {
-    pageLoader(url, options.output)
+    Promise.resolve()
+      .then(() => pageLoader(url, options.output))
       .then((filepath) => console.log(filepath))
       .catch((error) => {
         console.error(error.message);

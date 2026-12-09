@@ -1,4 +1,4 @@
-import { test, expect, beforeEach, afterEach } from "vitest";
+import { test, expect, beforeEach, afterEach, vi } from "vitest";
 import fs from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
@@ -206,6 +206,117 @@ test("downloads local CSS and JS resources", async () => {
   );
 
   expect($("script").eq(0).attr("src")).toBe("https://js.stripe.com/v3/");
+
+  expect(scope.isDone()).toBe(true);
+});
+
+test("rejects when resource is not found", async () => {
+  const url = "https://ru.hexlet.io/courses";
+
+  const html = `
+    <html>
+      <body>
+        <img src="/images/missing.png">
+      </body>
+    </html>
+  `;
+
+  const scope = nock("https://ru.hexlet.io")
+    .get("/courses")
+    .reply(200, html)
+    .get("/images/missing.png")
+    .reply(404);
+
+  await expect(pageLoader(url, outputDir)).rejects.toThrow(
+    "Failed to load https://ru.hexlet.io/images/missing.png",
+  );
+
+  expect(scope.isDone()).toBe(true);
+});
+
+test("rejects when output directory does not exist", async () => {
+  const url = "https://ru.hexlet.io/courses";
+  const html = "<html><body>Hello Hexlet!</body></html>";
+
+  const missingDir = path.join(outputDir, "missing");
+
+  const scope = nock("https://ru.hexlet.io").get("/courses").reply(200, html);
+
+  await expect(pageLoader(url, missingDir)).rejects.toThrow("ENOENT");
+
+  expect(scope.isDone()).toBe(true);
+});
+
+test("rejects when network connection fails", async () => {
+  const url = "https://ru.hexlet.io/courses";
+
+  const scope = nock("https://ru.hexlet.io")
+    .get("/courses")
+    .replyWithError("Network connection failed");
+
+  await expect(pageLoader(url, outputDir)).rejects.toThrow("Network connection failed");
+
+  expect(scope.isDone()).toBe(true);
+});
+
+test("rejects when output path is a file", async () => {
+  const url = "https://ru.hexlet.io/courses";
+  const html = "<html><body>Hello Hexlet!</body></html>";
+
+  const invalidDir = path.join(outputDir, "output.txt");
+
+  await fs.writeFile(invalidDir, "This is a file");
+
+  const scope = nock("https://ru.hexlet.io").get("/courses").reply(200, html);
+
+  await expect(pageLoader(url, invalidDir)).rejects.toThrow();
+
+  expect(scope.isDone()).toBe(true);
+});
+
+test("rejects when file access is denied", async () => {
+  const url = "https://ru.hexlet.io/courses";
+  const html = "<html><body>Hello Hexlet!</body></html>";
+
+  const scope = nock("https://ru.hexlet.io").get("/courses").reply(200, html);
+
+  const error = new Error("Permission denied");
+  error.code = "EACCES";
+
+  const spy = vi.spyOn(fs, "writeFile").mockRejectedValueOnce(error);
+
+  try {
+    await expect(pageLoader(url, outputDir)).rejects.toThrow("Failed to save");
+
+    expect(scope.isDone()).toBe(true);
+  } finally {
+    spy.mockRestore();
+  }
+});
+
+test("rejects when server returns HTTP 204", async () => {
+  const url = "https://ru.hexlet.io/courses";
+
+  const scope = nock("https://ru.hexlet.io").get("/courses").reply(204);
+
+  await expect(pageLoader(url, outputDir)).rejects.toThrow();
+
+  expect(scope.isDone()).toBe(true);
+});
+
+test("rejects when resource returns HTTP 204", async () => {
+  const url = "https://ru.hexlet.io/courses";
+  const html = '<html><body><img src="/images/logo.png"></body></html>';
+
+  const scope = nock("https://ru.hexlet.io")
+    .get("/courses")
+    .reply(200, html)
+    .get("/images/logo.png")
+    .reply(204);
+
+  await expect(pageLoader(url, outputDir)).rejects.toThrow(
+    "Failed to load https://ru.hexlet.io/images/logo.png",
+  );
 
   expect(scope.isDone()).toBe(true);
 });
